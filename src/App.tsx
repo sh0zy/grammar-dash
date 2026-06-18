@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FieldId, QType, Question } from './types'
 import { Shell } from './components/Shell'
 import BottomTab, { type TabKey } from './components/BottomTab'
@@ -10,7 +10,7 @@ import Quiz from './screens/Quiz'
 import Review from './screens/Review'
 import Stats from './screens/Stats'
 import { selectQuestions } from './data'
-import { playSound } from './lib/sound'
+import { playSound, setupSoundUnlock } from './lib/sound'
 
 export interface Session {
   questions: Question[]
@@ -25,6 +25,8 @@ export default function App() {
   const [field, setField] = useState<FieldId | 'mixed'>('mixed')
   const [type, setType] = useState<QType | 'mixed'>('mixed')
   const [session, setSession] = useState<Session | null>(null)
+
+  useEffect(() => setupSoundUnlock(), [])
 
   const go = (r: Route) => {
     if (r !== route) void playSound('tap')

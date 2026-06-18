@@ -2,6 +2,7 @@ type SoundName = 'tap' | 'correct' | 'wrong' | 'next' | 'complete'
 
 let audioContext: AudioContext | null = null
 let masterGain: GainNode | null = null
+let unlocked = false
 
 function getAudioContext() {
   if (typeof window === 'undefined') return null
@@ -15,7 +16,7 @@ function getAudioContext() {
   if (!audioContext) {
     audioContext = new AudioCtor()
     masterGain = audioContext.createGain()
-    masterGain.gain.value = 0.18
+    masterGain.gain.value = 0.32
     masterGain.connect(audioContext.destination)
   }
 
@@ -76,42 +77,81 @@ function slide(
   osc.stop(start + duration + 0.02)
 }
 
-export async function playSound(name: SoundName) {
+function unlockAudio() {
+  const ctx = getAudioContext()
+  if (!ctx) return
+
+  const prime = () => {
+    if (unlocked) return
+    unlocked = true
+    tone(ctx, ctx.currentTime + 0.001, 440, 0.012, 'sine', 0.001)
+  }
+
+  if (ctx.state === 'suspended') {
+    void ctx.resume().then(prime).catch(() => {})
+  } else {
+    prime()
+  }
+}
+
+function scheduleSound(ctx: AudioContext, name: SoundName) {
+  const now = ctx.currentTime + 0.004
+
+  switch (name) {
+    case 'tap':
+      tone(ctx, now, 420, 0.04, 'triangle', 0.75)
+      tone(ctx, now + 0.018, 690, 0.055, 'sine', 0.52)
+      break
+    case 'correct':
+      tone(ctx, now, 523.25, 0.085, 'triangle', 0.9)
+      tone(ctx, now + 0.08, 659.25, 0.085, 'triangle', 0.86)
+      tone(ctx, now + 0.16, 880, 0.16, 'sine', 0.78)
+      break
+    case 'wrong':
+      slide(ctx, now, 220, 130.81, 0.2, 'sawtooth', 0.48)
+      tone(ctx, now + 0.02, 98, 0.18, 'triangle', 0.36)
+      break
+    case 'next':
+      slide(ctx, now, 360, 820, 0.12, 'sine', 0.55)
+      tone(ctx, now + 0.065, 1040, 0.08, 'triangle', 0.38)
+      break
+    case 'complete':
+      tone(ctx, now, 392, 0.1, 'triangle', 0.78)
+      tone(ctx, now + 0.1, 523.25, 0.1, 'triangle', 0.84)
+      tone(ctx, now + 0.2, 659.25, 0.1, 'triangle', 0.84)
+      tone(ctx, now + 0.3, 1046.5, 0.25, 'sine', 0.72)
+      break
+  }
+}
+
+export function setupSoundUnlock() {
+  if (typeof window === 'undefined') return () => {}
+
+  const unlock = () => unlockAudio()
+  const options: AddEventListenerOptions = { passive: true }
+
+  window.addEventListener('pointerdown', unlock, options)
+  window.addEventListener('touchstart', unlock, options)
+  window.addEventListener('keydown', unlock)
+
+  return () => {
+    window.removeEventListener('pointerdown', unlock, options)
+    window.removeEventListener('touchstart', unlock, options)
+    window.removeEventListener('keydown', unlock)
+  }
+}
+
+export function playSound(name: SoundName) {
   const ctx = getAudioContext()
   if (!ctx) return
 
   try {
     if (ctx.state === 'suspended') {
-      await ctx.resume()
+      void ctx.resume().then(() => scheduleSound(ctx, name)).catch(() => {})
+      return
     }
 
-    const now = ctx.currentTime + 0.004
-
-    switch (name) {
-      case 'tap':
-        tone(ctx, now, 420, 0.035, 'triangle', 0.55)
-        tone(ctx, now + 0.018, 690, 0.045, 'sine', 0.35)
-        break
-      case 'correct':
-        tone(ctx, now, 523.25, 0.075, 'triangle', 0.75)
-        tone(ctx, now + 0.075, 659.25, 0.075, 'triangle', 0.72)
-        tone(ctx, now + 0.15, 880, 0.14, 'sine', 0.62)
-        break
-      case 'wrong':
-        slide(ctx, now, 196, 138.59, 0.16, 'sawtooth', 0.36)
-        tone(ctx, now + 0.02, 92.5, 0.15, 'triangle', 0.28)
-        break
-      case 'next':
-        slide(ctx, now, 360, 760, 0.1, 'sine', 0.38)
-        tone(ctx, now + 0.055, 960, 0.07, 'triangle', 0.28)
-        break
-      case 'complete':
-        tone(ctx, now, 392, 0.09, 'triangle', 0.65)
-        tone(ctx, now + 0.09, 523.25, 0.09, 'triangle', 0.7)
-        tone(ctx, now + 0.18, 659.25, 0.09, 'triangle', 0.7)
-        tone(ctx, now + 0.27, 1046.5, 0.22, 'sine', 0.56)
-        break
-    }
+    scheduleSound(ctx, name)
   } catch {
     // Audio can be blocked by browser policy; interaction should continue normally.
   }
