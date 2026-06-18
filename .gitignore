@@ -1,0 +1,12 @@
+node_modules
+dist
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
+tmp_validate.mjs
+gh-auth*.out
+gh-auth*.err
+gh-auth.pid
+gh-auth-files.txt
+*.local
+.DS_Store

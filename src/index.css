@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #faf6ee;
+  --ink: #1a2230;
+  --mark: #f8d488; /* highlighter honey */
+  --mark-mint: #bfe6d6;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: '"Zen Maru Gothic"', system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* warm light wash + subtle vignette for depth */
+  background-image:
+    radial-gradient(120% 80% at 50% -10%, #fffdf8 0%, rgba(255, 253, 248, 0) 55%),
+    radial-gradient(90% 60% at 100% 0%, rgba(15, 162, 119, 0.06) 0%, rgba(15, 162, 119, 0) 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(242, 169, 59, 0.07) 0%, rgba(242, 169, 59, 0) 55%);
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+/* paper grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+input,
+textarea {
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+::selection {
+  background: var(--mark);
+  color: var(--ink);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+/* ---- highlighter marker (study metaphor) ---- */
+.mark {
+  background-image: linear-gradient(to top, var(--mark) 0, var(--mark) 0.62em, transparent 0.62em);
+  background-repeat: no-repeat;
+  background-position: 0 0.82em;
+  background-size: 100% 0.62em;
+  padding: 0 0.06em;
+  border-radius: 2px;
+}
+.mark-mint {
+  --mark: var(--mark-mint);
+}
+.mark-draw {
+  background-size: 0% 0.62em;
+  animation: mark-draw 0.6s 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* thin warm scrollbar */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(26, 34, 48, 0.18);
+  border-radius: 99px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* staggered list helper */
+.stagger > * {
+  animation: rise-sm 0.4s ease-out both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.03s; }
+.stagger > *:nth-child(2) { animation-delay: 0.07s; }
+.stagger > *:nth-child(3) { animation-delay: 0.11s; }
+.stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.stagger > *:nth-child(5) { animation-delay: 0.19s; }
+.stagger > *:nth-child(6) { animation-delay: 0.23s; }
+.stagger > *:nth-child(7) { animation-delay: 0.27s; }
+.stagger > *:nth-child(8) { animation-delay: 0.31s; }
+.stagger > *:nth-child(9) { animation-delay: 0.35s; }
