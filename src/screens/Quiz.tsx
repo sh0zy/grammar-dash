@@ -6,6 +6,7 @@ import { TopBar } from '../components/Shell'
 import PromptView from '../components/PromptView'
 import AnswerArea from '../components/Answers'
 import { Bulb, FieldIcon, Flame } from '../components/icons'
+import { playSound } from '../lib/sound'
 import { useProgress, updateBestStreak } from '../store/progress'
 
 interface Props {
@@ -52,6 +53,7 @@ export default function Quiz({ session, onHome, onRetry }: Props) {
   const q = questions[idx]
 
   const handleSubmit = (correct: boolean, display: string) => {
+    void playSound(correct ? 'correct' : 'wrong')
     setSubmitted(true)
     setLastCorrect(correct)
     setUserAns(display)
@@ -69,10 +71,12 @@ export default function Quiz({ session, onHome, onRetry }: Props) {
 
   const next = () => {
     if (idx + 1 < questions.length) {
+      void playSound('next')
       setIdx(idx + 1)
       setSubmitted(false)
       setUserAns('')
     } else {
+      void playSound('complete')
       finishSession({
         date: Date.now(),
         field: session.isReview ? 'mixed' : q.field,

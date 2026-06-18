@@ -10,6 +10,7 @@ import Quiz from './screens/Quiz'
 import Review from './screens/Review'
 import Stats from './screens/Stats'
 import { selectQuestions } from './data'
+import { playSound } from './lib/sound'
 
 export interface Session {
   questions: Question[]
@@ -25,7 +26,10 @@ export default function App() {
   const [type, setType] = useState<QType | 'mixed'>('mixed')
   const [session, setSession] = useState<Session | null>(null)
 
-  const go = (r: Route) => setRoute(r)
+  const go = (r: Route) => {
+    if (r !== route) void playSound('tap')
+    setRoute(r)
+  }
 
   const navigate = (tab: TabKey) => {
     if (tab === 'home') return go('home')
@@ -38,6 +42,7 @@ export default function App() {
   }
 
   const startSession = (s: Session) => {
+    void playSound('tap')
     setSession(s)
     setRoute('quiz')
   }
